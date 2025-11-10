@@ -215,7 +215,7 @@ const PreviewPanel = forwardRef<HTMLDivElement, PreviewPanelProps>(({ image, asp
             
             <div
                 ref={textRef}
-                className={`cursor-grab active:cursor-grabbing p-2 rounded-sm ${activeElement === 'headline' ? 'outline-dashed outline-2 outline-violet-400 outline-offset-4' : ''}`}
+                className={`cursor-grab active:cursor-grabbing p-2 rounded-sm ${activeElement === 'headline' ? 'outline-dashed outline-2 outline-indigo-400 outline-offset-4' : ''}`}
                 style={textStyles}
                 onMouseDown={(e) => handleMouseDown(e, 'headline')}
             >
@@ -225,7 +225,7 @@ const PreviewPanel = forwardRef<HTMLDivElement, PreviewPanelProps>(({ image, asp
             {subheadline && (
               <div
                   ref={subheadlineTextRef}
-                  className={`cursor-grab active:cursor-grabbing p-2 rounded-sm ${activeElement === 'subheadline' ? 'outline-dashed outline-2 outline-violet-400 outline-offset-4' : ''}`}
+                  className={`cursor-grab active:cursor-grabbing p-2 rounded-sm ${activeElement === 'subheadline' ? 'outline-dashed outline-2 outline-indigo-400 outline-offset-4' : ''}`}
                   style={subheadlineStyles}
                   onMouseDown={(e) => handleMouseDown(e, 'subheadline')}
               >
@@ -248,7 +248,7 @@ const Slider: React.FC<{ id: string; label: string; value: number; onChange: (e:
             <label htmlFor={id} className="text-sm text-neutral-300">{label}</label>
             <span className="text-sm font-mono bg-zinc-900 px-2 py-0.5 rounded">{props.value}</span>
         </div>
-        <input id={id} type="range" {...props} className="w-full h-2 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-violet-500" />
+        <input id={id} type="range" {...props} className="w-full h-2 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-indigo-500" />
     </div>
 );
 
@@ -284,7 +284,7 @@ const StyleControls: React.FC<StyleControlsProps> = ({ style, onStyleChange, idP
         <div className="space-y-4">
             <div>
                 <Label htmlFor={`${idPrefix}-font-family`}>Fonte</Label>
-                <select id={`${idPrefix}-font-family`} value={style.fontFamily} onChange={(e) => handleValueChange('fontFamily', e.target.value as TextStyle['fontFamily'])} className="w-full bg-zinc-700 border border-zinc-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-violet-500 focus:border-violet-500 sm:text-sm text-white">
+                <select id={`${idPrefix}-font-family`} value={style.fontFamily} onChange={(e) => handleValueChange('fontFamily', e.target.value as TextStyle['fontFamily'])} className="w-full bg-zinc-700 border border-zinc-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white">
                     <optgroup label="Fontes de Graffiti"><option value="Urban Blocker">Urban Blocker</option><option value="Streetbomber">Streetbomber</option><option value="Graffiti City">Graffiti City</option><option value="Docallisme On Street">Docallisme On Street</option></optgroup>
                     <optgroup label="Fontes Góticas"><option value="Germanica">Germanica</option></optgroup>
                     <optgroup label="Fontes Elegantes"><option value="Karina">Karina</option><option value="Bristle Radiant">Bristle Radiant</option><option value="Sunlight Dreams">Sunlight Dreams</option><option value="Mermaid">Mermaid</option></optgroup>
@@ -299,7 +299,7 @@ const StyleControls: React.FC<StyleControlsProps> = ({ style, onStyleChange, idP
             <Slider id={`${idPrefix}-letter-spacing`} label="Espaçamento Letras" min={-10} max={50} value={style.letterSpacing} onChange={(e) => handleValueChange('letterSpacing', parseInt(e.target.value, 10))} />
             <div>
                 <Label htmlFor={`${idPrefix}-font-weight`}>Peso</Label>
-                <select id={`${idPrefix}-font-weight`} value={style.fontWeight} onChange={(e) => handleValueChange('fontWeight', e.target.value as TextStyle['fontWeight'])} className="w-full bg-zinc-700 border border-zinc-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-violet-500 focus:border-violet-500 sm:text-sm text-white disabled:opacity-50 disabled:cursor-not-allowed" disabled={isSingleWeight}>
+                <select id={`${idPrefix}-font-weight`} value={style.fontWeight} onChange={(e) => handleValueChange('fontWeight', e.target.value as TextStyle['fontWeight'])} className="w-full bg-zinc-700 border border-zinc-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white disabled:opacity-50 disabled:cursor-not-allowed" disabled={isSingleWeight}>
                     <option value="400">Regular</option><option value="700">Negrito</option>
                 </select>
                 {isSingleWeight && <p className="text-xs text-neutral-500 mt-1">Esta fonte só suporta o peso {fixedWeightValue === '700' ? 'Negrito' : 'Regular'}.</p>}
@@ -308,7 +308,7 @@ const StyleControls: React.FC<StyleControlsProps> = ({ style, onStyleChange, idP
                 <Label>Alinhamento</Label>
                 <div className="grid grid-cols-3 gap-1 rounded-md bg-zinc-900/50 p-1">
                     {(['left', 'center', 'right'] as const).map((align) => (
-                        <button key={align} type="button" onClick={() => handleValueChange('textAlign', align)} className={`px-3 py-2 text-sm font-medium rounded-md transition-colors flex justify-center ${style.textAlign === align ? 'bg-violet-600 text-white' : 'text-neutral-300 hover:bg-zinc-700'}`}>
+                        <button key={align} type="button" onClick={() => handleValueChange('textAlign', align)} className={`px-3 py-2 text-sm font-medium rounded-md transition-colors flex justify-center ${style.textAlign === align ? 'bg-indigo-600 text-white' : 'text-neutral-300 hover:bg-zinc-700'}`}>
                             {align === 'left' ? <AlignLeftIcon /> : align === 'center' ? <AlignCenterIcon /> : <AlignRightIcon />}
                         </button>
                     ))}
@@ -336,7 +336,7 @@ const ControlsPanel: React.FC<ControlsPanelProps> = ({ image, headline, setHeadl
     return (
         <div className="flex flex-col h-full">
             <header className="p-4 flex items-center gap-3 border-b border-zinc-800 flex-shrink-0">
-                <div className="w-10 h-10 bg-violet-600 flex items-center justify-center rounded-lg"><LightningIcon className="w-6 h-6 text-white" /></div>
+                <div className="w-10 h-10 bg-indigo-600 flex items-center justify-center rounded-lg"><LightningIcon className="w-6 h-6 text-white" /></div>
                 <h1 className="text-xl font-bold text-neutral-100">Editor de Imagem Pronta</h1>
             </header>
             <div className="flex-grow overflow-y-auto p-4 space-y-5">
@@ -348,31 +348,31 @@ const ControlsPanel: React.FC<ControlsPanelProps> = ({ image, headline, setHeadl
                             <label className="text-center text-sm font-semibold bg-zinc-700 hover:bg-zinc-600 text-white py-2 px-4 rounded-lg cursor-pointer transition-colors">Trocar Imagem<input type="file" className="sr-only" accept="image/*" onChange={onImageUpload} /></label>
                         </div>
                     ) : (
-                        <label className="mt-1 w-full text-center text-sm font-semibold bg-violet-600 hover:bg-violet-700 text-white py-3 px-4 rounded-lg cursor-pointer transition-colors block">Enviar Imagem<input type="file" className="sr-only" accept="image/*" onChange={onImageUpload} /></label>
+                        <label className="mt-1 w-full text-center text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-4 rounded-lg cursor-pointer transition-colors block">Enviar Imagem<input type="file" className="sr-only" accept="image/*" onChange={onImageUpload} /></label>
                     )}
                 </section>
                 <section>
                     <Label>2. Proporção</Label>
                     <div className="grid grid-cols-3 gap-2 rounded-md">
                         {(['16:9', '9:16', '1:1'] as const).map((ratio) => (
-                            <button key={ratio} type="button" onClick={() => setAspectRatio(ratio)} className={`py-3 text-sm font-bold rounded-lg transition-all duration-200 border-2 ${aspectRatio === ratio ? 'bg-violet-600 border-violet-500 text-white shadow-lg' : 'bg-zinc-700 border-zinc-600 text-neutral-300 hover:border-zinc-500'}`}>{ratio}</button>
+                            <button key={ratio} type="button" onClick={() => setAspectRatio(ratio)} className={`py-3 text-sm font-bold rounded-lg transition-all duration-200 border-2 ${aspectRatio === ratio ? 'bg-indigo-600 border-indigo-500 text-white shadow-lg' : 'bg-zinc-700 border-zinc-600 text-neutral-300 hover:border-zinc-500'}`}>{ratio}</button>
                         ))}
                     </div>
                 </section>
                 <section>
                     <Label htmlFor="headline">3. Título</Label>
-                    <textarea id="headline" value={headline} onChange={(e) => setHeadline(e.target.value)} className="w-full bg-zinc-700 border border-zinc-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 sm:text-sm text-white min-h-[60px] resize-y" rows={3}/>
+                    <textarea id="headline" value={headline} onChange={(e) => setHeadline(e.target.value)} className="w-full bg-zinc-700 border border-zinc-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white min-h-[60px] resize-y" rows={3}/>
                 </section>
                 <section>
                     <Label htmlFor="subheadline">4. Subtítulo</Label>
-                    <textarea id="subheadline" value={subheadline} onChange={(e) => setSubheadline(e.target.value)} className="w-full bg-zinc-700 border border-zinc-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 sm:text-sm text-white min-h-[60px] resize-y" rows={3}/>
+                    <textarea id="subheadline" value={subheadline} onChange={(e) => setSubheadline(e.target.value)} className="w-full bg-zinc-700 border border-zinc-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white min-h-[60px] resize-y" rows={3}/>
                 </section>
                 <section>
                     <Label>5. Estilos de Texto</Label>
                     <div className="border-b border-zinc-700 mb-4">
                         <nav className="-mb-px flex space-x-4" aria-label="Tabs">
-                            <button onClick={() => setActiveTab('headline')} className={`${activeTab === 'headline' ? 'border-violet-500 text-violet-400' : 'border-transparent text-neutral-500 hover:text-neutral-300 hover:border-neutral-500'} whitespace-nowrap py-3 px-2 border-b-2 font-medium text-sm transition-colors`}>Estilo do Título</button>
-                            <button onClick={() => setActiveTab('subheadline')} className={`${activeTab === 'subheadline' ? 'border-violet-500 text-violet-400' : 'border-transparent text-neutral-500 hover:text-neutral-300 hover:border-neutral-500'} whitespace-nowrap py-3 px-2 border-b-2 font-medium text-sm transition-colors`}>Estilo do Subtítulo</button>
+                            <button onClick={() => setActiveTab('headline')} className={`${activeTab === 'headline' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-neutral-500 hover:text-neutral-300 hover:border-neutral-500'} whitespace-nowrap py-3 px-2 border-b-2 font-medium text-sm transition-colors`}>Estilo do Título</button>
+                            <button onClick={() => setActiveTab('subheadline')} className={`${activeTab === 'subheadline' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-neutral-500 hover:text-neutral-300 hover:border-neutral-500'} whitespace-nowrap py-3 px-2 border-b-2 font-medium text-sm transition-colors`}>Estilo do Subtítulo</button>
                         </nav>
                     </div>
                     {activeTab === 'headline' ? <StyleControls style={textStyle} onStyleChange={setTextStyle} idPrefix="headline"/> : <StyleControls style={subheadlineStyle} onStyleChange={setSubheadlineStyle} idPrefix="subheadline"/>}
@@ -385,7 +385,7 @@ const ControlsPanel: React.FC<ControlsPanelProps> = ({ image, headline, setHeadl
                 </section>
             </div>
             <footer className="p-4 border-t border-zinc-800 flex-shrink-0">
-                <button onClick={onDownload} disabled={!image} className="w-full flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 px-4 rounded-lg transition-all disabled:opacity-50" title="Baixar Thumbnail">
+                <button onClick={onDownload} disabled={!image} className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition-all disabled:opacity-50" title="Baixar Thumbnail">
                     <DownloadIcon className="w-5 h-5" />Baixar Imagem (Preview)
                 </button>
             </footer>
@@ -498,7 +498,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({ userApiKey }) => {
 
             // 2. Use AI to add text (using the default text style prompt for composition)
             // We default to a vision model via OpenRouter for composition
-            const COMPOSITION_MODEL = 'google/gemini-2.5-flash-image'; 
+            const COMPOSITION_MODEL = 'gemini-2.5-flash'; 
             const finalImageWithText = await addTextToImage(croppedImage, headline, subheadline, DEFAULT_TEXT_STYLE_PROMPT, aspectRatio, userApiKey, COMPOSITION_MODEL);
             
             // 3. Update the image state with the new image containing the text
