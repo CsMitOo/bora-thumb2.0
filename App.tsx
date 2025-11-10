@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect, forwardRef } from 'react';
-import * as htmlToImage from 'https://esm.sh/html-to-image@1.11.11';
+import * as htmlToImage from 'html-to-image';
 import { AspectRatio } from './types';
 import { generateThumbnail, compositeImageWithLogo, addTextToImage } from './services/geminiService';
 
