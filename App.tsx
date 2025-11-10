@@ -87,7 +87,7 @@ const App: React.FC = () => {
         const apiKey = userApiKey || process.env.GEMINI_API_KEY;
         
         if (!apiKey) {
-            setError("Por favor, insira sua Chave API do Gemini para continuar.");
+            setError("Por favor, insira sua Chave API para continuar.");
             return;
         }
         if (!headline) {
@@ -129,7 +129,7 @@ const App: React.FC = () => {
         const apiKey = userApiKey || process.env.GEMINI_API_KEY;
         
         if (!apiKey) {
-            setError("Por favor, insira sua Chave API do Gemini para regenerar.");
+            setError("Por favor, insira sua Chave API para regenerar.");
             return;
         }
         if (!imageEditPrompt) {
@@ -211,7 +211,7 @@ const App: React.FC = () => {
             {/* API Key Input Section */}
             <div className="max-w-screen-2xl mx-auto p-4 md:px-8 pt-0">
                 <div className="bg-gray-800 p-4 rounded-lg shadow-xl mb-6">
-                    <label htmlFor="api-key" className="block text-sm font-medium text-gray-300 mb-2">Chave API do Gemini (Obrigatório)</label>
+                    <label htmlFor="api-key" className="block text-sm font-medium text-gray-300 mb-2">Chave API (Necessária para Geração de Imagem)</label>
                     <input 
                         type="password" 
                         id="api-key" 
@@ -220,7 +220,7 @@ const App: React.FC = () => {
                         value={userApiKey} 
                         onChange={(e) => setUserApiKey(e.target.value)} 
                     />
-                    <p className="mt-2 text-xs text-gray-500">Esta aplicação usa a API do Google Gemini para geração de imagens. Chaves de outras plataformas (OpenAI, Claude) não funcionarão.</p>
+                    <p className="mt-2 text-xs text-gray-500">Atenção: Esta aplicação usa modelos do Google Gemini (Imagen/Flash). A chave API inserida deve ser do Gemini para que a geração e composição de imagens funcionem.</p>
                 </div>
             </div>
 
