@@ -25,8 +25,9 @@ export const addTextToImage = async (
     subheadline: string,
     textStylePrompt: string,
     aspectRatio: AspectRatio,
+    apiKey: string, // New parameter
 ): Promise<string> => {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    const ai = new GoogleGenAI({ apiKey }); // Use provided key
 
     const fullPrompt = `
     **Primary Goal:** Add professionally designed text to the provided image to create a stunning YouTube thumbnail.
@@ -92,9 +93,10 @@ export const generateThumbnail = async (
     subheadline: string,
     textStylePrompt: string,
     aspectRatio: AspectRatio,
+    apiKey: string, // New parameter
 ): Promise<string> => {
     
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    const ai = new GoogleGenAI({ apiKey }); // Use provided key
 
     const fullPrompt = `
     **Primary Goal:** Generate a visually stunning, cinematic YouTube thumbnail. Aspect ratio: ${aspectRatio}.

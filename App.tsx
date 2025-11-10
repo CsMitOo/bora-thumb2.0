@@ -531,6 +531,7 @@ const cropImageToAspectRatio = (imageSrc: string, aspectRatio: AspectRatio): Pro
 
 const App: React.FC = () => {
     const [generationMode, setGenerationMode] = useState<GenerationMode>('ai');
+    const [userApiKey, setUserApiKey] = useState<string>(''); // New state for API Key
     const [uploadedImage, setUploadedImage] = useState<string | null>(null);
     const [prompt, setPrompt] = useState<string>('');
     const [imageEditPrompt, setImageEditPrompt] = useState<string>('');
@@ -566,11 +567,17 @@ const App: React.FC = () => {
         if (file) {
             const reader = new FileReader();
             reader.onloadend = () => setUploadedImage(reader.result as string);
-            reader.readAsDataURL(file);
+            reader.readAsDataURL(e.target.files[0]);
         }
     };
 
     const handleGenerate = useCallback(async () => {
+        const apiKey = userApiKey || process.env.GEMINI_API_KEY;
+        
+        if (!apiKey) {
+            setError("Por favor, insira sua Chave API do Gemini para continuar.");
+            return;
+        }
         if (!headline) {
             setError("O texto do título é obrigatório.");
             return;
@@ -591,10 +598,17 @@ const App: React.FC = () => {
 
         try {
             let baseImage: string;
-            // This logic is now only for AI mode
-            const fullPrompt = `${prompt}, ${selectedQuickStyle}`;
-            baseImage = await generateThumbnail(fullPrompt, headline, subheadline, textStylePrompt, aspectRatio);
-            setImageEditPrompt(fullPrompt);
+            
+            if (generationMode === 'ai') {
+                const fullPrompt = `${prompt}, ${selectedQuickStyle}`;
+                baseImage = await generateThumbnail(fullPrompt, headline, subheadline, textStylePrompt, aspectRatio, apiKey);
+                setImageEditPrompt(fullPrompt);
+            } else {
+                // In 'upload' mode, we use the uploaded image and add text via composition
+                const croppedImage = await cropImageToAspectRatio(uploadedImage!, aspectRatio);
+                baseImage = await addTextToImage(croppedImage, headline, subheadline, textStylePrompt, aspectRatio, apiKey);
+                setImageEditPrompt(''); // No image prompt needed for regeneration in upload mode
+            }
 
             setGeneratedImage(baseImage);
 
@@ -610,9 +624,15 @@ const App: React.FC = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [prompt, headline, subheadline, textStylePrompt, aspectRatio, logo, selectedQuickStyle, generationMode, uploadedImage]);
+    }, [userApiKey, prompt, headline, subheadline, textStylePrompt, aspectRatio, logo, selectedQuickStyle, generationMode, uploadedImage]);
     
     const handleRegenerateImage = useCallback(async () => {
+        const apiKey = userApiKey || process.env.GEMINI_API_KEY;
+        
+        if (!apiKey) {
+            setError("Por favor, insira sua Chave API do Gemini para regenerar.");
+            return;
+        }
         if (!imageEditPrompt) {
             setError("O prompt de edição da imagem não pode estar vazio.");
             return;
@@ -628,7 +648,7 @@ const App: React.FC = () => {
         setFinalImage(null);
 
         try {
-            const baseImage = await generateThumbnail(imageEditPrompt, headline, subheadline, textStylePrompt, aspectRatio);
+            const baseImage = await generateThumbnail(imageEditPrompt, headline, subheadline, textStylePrompt, aspectRatio, apiKey);
             setGeneratedImage(baseImage);
 
             if (logo) {
@@ -642,7 +662,7 @@ const App: React.FC = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [imageEditPrompt, headline, subheadline, textStylePrompt, aspectRatio, logo]);
+    }, [userApiKey, imageEditPrompt, headline, subheadline, textStylePrompt, aspectRatio, logo]);
 
     const handleDownload = useCallback(() => {
         if (!finalImage) return;
@@ -688,6 +708,22 @@ const App: React.FC = () => {
                         </button>
                     </div>
                  </div>
+            </div>
+
+            {/* API Key Input Section */}
+            <div className="max-w-screen-2xl mx-auto p-4 md:px-8 pt-0">
+                <div className="bg-gray-800 p-4 rounded-lg shadow-xl mb-6">
+                    <label htmlFor="api-key" className="block text-sm font-medium text-gray-300 mb-2">Chave API do Gemini (Obrigatório)</label>
+                    <input 
+                        type="password" 
+                        id="api-key" 
+                        className="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" 
+                        placeholder="Insira sua chave API aqui (ex: AIzaSy...)" 
+                        value={userApiKey} 
+                        onChange={(e) => setUserApiKey(e.target.value)} 
+                    />
+                    <p className="mt-2 text-xs text-gray-500">Esta aplicação usa a API do Google Gemini para geração de imagens. Chaves de outras plataformas (OpenAI, Claude) não funcionarão.</p>
+                </div>
             </div>
 
             {generationMode === 'ai' ? (
