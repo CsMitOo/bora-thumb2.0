@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { AspectRatio } from './types';
-import { generateThumbnail, compositeImageWithLogo } from './services/geminiService';
-import ImageEditor from './components/ImageEditor'; // Corrected import path
+import { AspectRatio } from './src/types';
+import { generateThumbnail, compositeImageWithLogo } from './src/services/geminiService';
+import ImageEditor from './src/components/ImageEditor'; // Corrected import path
 
 // --- Text Styles and Types (kept for AI mode) ---
 
@@ -268,11 +268,11 @@ const App: React.FC = () => {
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-300 mb-2">5. Proporção da Imagem</label>
-                                <div className="flex gap-2">
-                                    {(['16:9', '9:16', '1:1'] as AspectRatio[]).map(ratio => (
-                                        <button key={ratio} onClick={() => setAspectRatio(ratio)} className={`flex-1 py-2 px-4 rounded-md text-sm font-semibold transition ${aspectRatio === ratio ? 'bg-indigo-600 text-white' : 'bg-gray-700 hover:bg-gray-600'}`}>{ratio}</button>
-                                    ))}
-                                </div>
+                            <div className="flex gap-2">
+                                {(['16:9', '9:16', '1:1'] as AspectRatio[]).map(ratio => (
+                                    <button key={ratio} onClick={() => setAspectRatio(ratio)} className={`flex-1 py-2 px-4 rounded-md text-sm font-semibold transition ${aspectRatio === ratio ? 'bg-indigo-600 text-white' : 'bg-gray-700 hover:bg-gray-600'}`}>{ratio}</button>
+                                ))}
+                            </div>
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-300 mb-2">6. Adicionar Logo (Opcional)</label>
