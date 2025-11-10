@@ -1,18 +1,24 @@
-import OpenAI from 'openai';
+import { GoogleGenAI } from '@google/genai';
 import { AspectRatio } from '../types';
 
-// OpenRouter Base URL for compatibility with OpenAI SDK
-const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
-
-// We will use DALL-E 3 for generation and composition, as it is widely supported via OpenRouter.
-// Note: DALL-E 3 does not support image composition (adding text to an existing image) directly via API.
-// For composition, we will rely on the client-side HTML/CSS overlay (the 'Usar Imagem Pronta' mode).
-// The 'Gerar com IA' mode will use DALL-E 3 for generation.
+// We are using the Google GenAI SDK as the OpenAI SDK failed to install.
+// This service will use Imagen 3.0 for generation and Gemini 2.5 Flash for composition.
 
 const layoutInstructions: Record<AspectRatio, string> = {
     '16:9': 'The main subject of the image must be positioned on the left side. The headline and subheadline text must be placed on the right side, seamlessly integrated into the environment.',
     '9:16': 'The main subject of the image must be in the upper half of the frame. The headline and subheadline text must be placed in the lower half of the frame, seamlessly integrated into the environment.',
     '1:1': 'The main subject of the image must be in the upper half of the frame. The headline and subheadline text must be placed in the lower half of the frame, seamlessly integrated into the environment.'
+};
+
+// Helper function to convert base64 to Google GenAI Part format
+const base64ToGenerativePart = (base64Image: string, mimeType: string) => {
+    const base64Data = base64Image.split(',')[1];
+    return {
+        inlineData: {
+            data: base64Data,
+            mimeType,
+        },
+    };
 };
 
 // --- Image Generation (AI Mode) ---
@@ -24,18 +30,14 @@ export const generateThumbnail = async (
     textStylePrompt: string,
     aspectRatio: AspectRatio,
     apiKey: string,
-    model: string = 'openai/dall-e-3', // Default to DALL-E 3 via OpenRouter
+    model: string = 'imagen-3.0-generate-002', // Default to Imagen 3.0
 ): Promise<string> => {
     
     if (!apiKey) {
         throw new Error("Chave API não fornecida.");
     }
 
-    const openai = new OpenAI({
-        apiKey: apiKey,
-        baseURL: OPENROUTER_BASE_URL,
-        dangerouslyAllowBrowser: true,
-    });
+    const ai = new GoogleGenAI({ apiKey });
 
     const size = aspectRatio === '16:9' ? '1792x1024' : aspectRatio === '1:1' ? '1024x1024' : '1024x1792';
 
@@ -64,32 +66,30 @@ export const generateThumbnail = async (
     `;
 
     try {
-        const response = await openai.images.generate({
+        const response = await ai.models.generateImages({
             model: model,
             prompt: fullPrompt,
-            n: 1,
-            size: size as '1024x1024' | '1792x1024' | '1024x1792',
-            response_format: 'b64_json',
+            config: {
+                numberOfImages: 1,
+                outputMimeType: 'image/jpeg',
+                aspectRatio: aspectRatio,
+            }
         });
 
-        if (response.data && response.data.length > 0 && response.data[0].b64_json) {
-            const base64ImageBytes = response.data[0].b64_json;
-            return `data:image/png;base64,${base64ImageBytes}`;
+        if (response.generatedImages && response.generatedImages.length > 0) {
+            const base64ImageBytes = response.generatedImages[0].image.imageBytes;
+            return `data:image/jpeg;base64,${base64ImageBytes}`;
         } else {
             throw new Error("Nenhuma imagem foi gerada. Verifique o modelo e a chave API.");
         }
     } catch (error: any) {
         console.error("Error generating image with AI:", error);
-        // Attempt to parse OpenRouter/OpenAI error structure
-        const errorMessage = error.message || error.error?.message || 'Falha ao gerar a thumbnail. Verifique seu prompt, modelo e chave API.';
+        const errorMessage = error.message || 'Falha ao gerar a thumbnail. Verifique seu prompt, modelo e chave API.';
         throw new Error(errorMessage);
     }
 };
 
 // --- Image Composition (Upload Mode) ---
-// Since DALL-E 3 does not support image composition (image-to-image editing),
-// we will use a compatible model via OpenRouter that supports image editing, like a vision model (e.g., gpt-4o-vision or a specific image editing model).
-// For simplicity and reliability, we will use a generic vision model and prompt it to add text.
 
 export const addTextToImage = async (
     baseImageSrc: string,
@@ -98,18 +98,14 @@ export const addTextToImage = async (
     textStylePrompt: string,
     aspectRatio: AspectRatio,
     apiKey: string,
-    model: string = 'google/gemini-2.5-flash-image', // Using Gemini Flash for composition as it excels here
+    model: string = 'gemini-2.5-flash', // Using Gemini Flash for composition
 ): Promise<string> => {
     
     if (!apiKey) {
         throw new Error("Chave API não fornecida.");
     }
 
-    const openai = new OpenAI({
-        apiKey: apiKey,
-        baseURL: OPENROUTER_BASE_URL,
-        dangerouslyAllowBrowser: true,
-    });
+    const ai = new GoogleGenAI({ apiKey });
 
     const fullPrompt = `
     **Primary Goal:** Add professionally designed text to the provided image to create a stunning YouTube thumbnail.
@@ -135,32 +131,29 @@ export const addTextToImage = async (
     `;
 
     try {
-        const response = await openai.chat.completions.create({
+        const imagePart = base64ToGenerativePart(baseImageSrc, 'image/jpeg');
+
+        const response = await ai.models.generateContent({
             model: model,
-            messages: [
-                {
-                    role: "user",
-                    content: [
-                        { type: "text", text: fullPrompt },
-                        { type: "image_url", image_url: { url: baseImageSrc } }
-                    ],
-                },
+            contents: [
+                { role: "user", parts: [imagePart, { text: fullPrompt }] }
             ],
             config: {
-                response_format: { type: "image" },
-            } as any, // OpenRouter extension for image output
+                responseMimeType: 'image/jpeg',
+            }
         });
 
-        const imagePart = response.choices[0].message.content;
-        if (imagePart && imagePart.startsWith('data:')) {
-            return imagePart;
+        const imageBytes = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+
+        if (imageBytes) {
+            return `data:image/jpeg;base64,${imageBytes}`;
         }
         
         throw new Error("Nenhuma imagem foi retornada pelo modelo de edição.");
 
     } catch (error: any) {
         console.error("Error adding text to image with AI:", error);
-        const errorMessage = error.message || error.error?.message || 'Falha ao adicionar texto à imagem. Verifique seu prompt, modelo e chave API.';
+        const errorMessage = error.message || 'Falha ao adicionar texto à imagem. Verifique seu prompt, modelo e chave API.';
         throw new Error(errorMessage);
     }
 };

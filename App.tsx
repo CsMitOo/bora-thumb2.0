@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { AspectRatio } from './src/types';
-import { generateThumbnail, compositeImageWithLogo } from './src/services/aiService'; // Changed import
+import { generateThumbnail, compositeImageWithLogo } from './src/services/aiService'; // Corrected import
 import ImageEditor from './src/components/ImageEditor'; 
 
 // --- Text Styles and Types (kept for AI mode) ---
@@ -16,11 +16,9 @@ const textStyles = {
 type TextStyleKey = keyof typeof textStyles | 'Personalizado';
 type GenerationMode = 'ai' | 'upload';
 
-// Available models via OpenRouter for image generation
+// Available models via Google GenAI
 const IMAGE_GENERATION_MODELS = [
-    { id: 'openai/dall-e-3', name: 'DALL-E 3 (Recomendado)' },
-    { id: 'stabilityai/stable-diffusion-xl', name: 'Stable Diffusion XL' },
-    { id: 'google/imagen-3.0-generate-002', name: 'Imagen 3.0' },
+    { id: 'imagen-3.0-generate-002', name: 'Imagen 3.0 (Recomendado)' },
 ];
 
 // Helper components
@@ -219,16 +217,16 @@ const App: React.FC = () => {
             {/* API Key Input Section */}
             <div className="max-w-screen-2xl mx-auto p-4 md:px-8 pt-0">
                 <div className="bg-gray-800 p-4 rounded-lg shadow-xl mb-6">
-                    <label htmlFor="api-key" className="block text-sm font-medium text-gray-300 mb-2">Chave API (OpenRouter, OpenAI, ou Gemini)</label>
+                    <label htmlFor="api-key" className="block text-sm font-medium text-gray-300 mb-2">Chave API (Google Gemini)</label>
                     <input 
                         type="password" 
                         id="api-key" 
                         className="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" 
-                        placeholder="Insira sua chave API aqui (ex: sk-or-v1-...)" 
+                        placeholder="Insira sua chave API do Gemini aqui (ex: AIzaSy...)" 
                         value={userApiKey} 
                         onChange={(e) => setUserApiKey(e.target.value)} 
                     />
-                    <p className="mt-2 text-xs text-gray-500">Recomendamos usar uma chave OpenRouter para acessar DALL-E 3 e outros modelos de imagem. O sistema agora é compatível com o padrão OpenAI/OpenRouter.</p>
+                    <p className="mt-2 text-xs text-gray-500">Atenção: Devido a limitações de dependência, esta aplicação usa exclusivamente o SDK do Google GenAI. A chave API inserida deve ser do Gemini para que a geração e composição de imagens funcionem.</p>
                 </div>
             </div>
 
