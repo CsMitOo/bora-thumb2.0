@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect, forwardRef } from 'react';
 import * as htmlToImage from 'html-to-image';
 import { AspectRatio } from '../types';
-import { addTextToImage } from '../services/geminiService';
+import { addTextToImage } from '../services/aiService';
 
 // --- Local Types and Icons (extracted from App.tsx) ---
 
@@ -477,7 +477,7 @@ const ImageEditor: React.FC<ImageEditorProps> = ({ userApiKey }) => {
 
     const handleApplyText = useCallback(async () => {
         if (!userApiKey) {
-            setError("Por favor, insira sua Chave API do Gemini para aplicar o texto.");
+            setError("Por favor, insira sua Chave API para aplicar o texto.");
             return;
         }
         if (!image) {
@@ -496,8 +496,10 @@ const ImageEditor: React.FC<ImageEditorProps> = ({ userApiKey }) => {
             // 1. Crop the uploaded image to the selected aspect ratio
             const croppedImage = await cropImageToAspectRatio(image, aspectRatio);
 
-            // 2. Use Gemini to add text (using the default text style prompt for composition)
-            const finalImageWithText = await addTextToImage(croppedImage, headline, subheadline, DEFAULT_TEXT_STYLE_PROMPT, aspectRatio, userApiKey);
+            // 2. Use AI to add text (using the default text style prompt for composition)
+            // We default to a vision model via OpenRouter for composition
+            const COMPOSITION_MODEL = 'google/gemini-2.5-flash-image'; 
+            const finalImageWithText = await addTextToImage(croppedImage, headline, subheadline, DEFAULT_TEXT_STYLE_PROMPT, aspectRatio, userApiKey, COMPOSITION_MODEL);
             
             // 3. Update the image state with the new image containing the text
             setImage(finalImageWithText);

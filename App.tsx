@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { AspectRatio } from './src/types';
-import { generateThumbnail, compositeImageWithLogo } from './src/services/geminiService';
-import ImageEditor from './src/components/ImageEditor'; // Corrected import path
+import { generateThumbnail, compositeImageWithLogo } from './src/services/aiService'; // Changed import
+import ImageEditor from './src/components/ImageEditor'; 
 
 // --- Text Styles and Types (kept for AI mode) ---
 
@@ -15,6 +15,13 @@ const textStyles = {
 
 type TextStyleKey = keyof typeof textStyles | 'Personalizado';
 type GenerationMode = 'ai' | 'upload';
+
+// Available models via OpenRouter for image generation
+const IMAGE_GENERATION_MODELS = [
+    { id: 'openai/dall-e-3', name: 'DALL-E 3 (Recomendado)' },
+    { id: 'stabilityai/stable-diffusion-xl', name: 'Stable Diffusion XL' },
+    { id: 'google/imagen-3.0-generate-002', name: 'Imagen 3.0' },
+];
 
 // Helper components
 const IconCamera = () => (
@@ -54,7 +61,7 @@ const Spinner: React.FC = () => (
 
 const App: React.FC = () => {
     const [generationMode, setGenerationMode] = useState<GenerationMode>('ai');
-    const [userApiKey, setUserApiKey] = useState<string>(''); // New state for API Key
+    const [userApiKey, setUserApiKey] = useState<string>(''); 
     const [prompt, setPrompt] = useState<string>('');
     const [imageEditPrompt, setImageEditPrompt] = useState<string>('');
     const [headline, setHeadline] = useState<string>('');
@@ -68,6 +75,7 @@ const App: React.FC = () => {
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
+    const [selectedModel, setSelectedModel] = useState<string>(IMAGE_GENERATION_MODELS[0].id); // New state for model selection
     
     const quickStyles = ['Fotorrealista 8k', 'Hiperrealista 8k', 'Cyber Punk', 'Pixar 3D', 'Cinematográfico 8k'];
     const [selectedQuickStyle, setSelectedQuickStyle] = useState<string>(quickStyles[0]);
@@ -106,7 +114,7 @@ const App: React.FC = () => {
 
         try {
             const fullPrompt = `${prompt}, ${selectedQuickStyle}`;
-            const baseImage = await generateThumbnail(fullPrompt, headline, subheadline, textStylePrompt, aspectRatio, apiKey);
+            const baseImage = await generateThumbnail(fullPrompt, headline, subheadline, textStylePrompt, aspectRatio, apiKey, selectedModel);
             setImageEditPrompt(fullPrompt);
 
             setGeneratedImage(baseImage);
@@ -123,7 +131,7 @@ const App: React.FC = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [userApiKey, prompt, headline, subheadline, textStylePrompt, aspectRatio, logo, selectedQuickStyle]);
+    }, [userApiKey, prompt, headline, subheadline, textStylePrompt, aspectRatio, logo, selectedQuickStyle, selectedModel]);
     
     const handleRegenerateImage = useCallback(async () => {
         const apiKey = userApiKey || process.env.GEMINI_API_KEY;
@@ -147,7 +155,7 @@ const App: React.FC = () => {
         setFinalImage(null);
 
         try {
-            const baseImage = await generateThumbnail(imageEditPrompt, headline, subheadline, textStylePrompt, aspectRatio, apiKey);
+            const baseImage = await generateThumbnail(imageEditPrompt, headline, subheadline, textStylePrompt, aspectRatio, apiKey, selectedModel);
             setGeneratedImage(baseImage);
 
             if (logo) {
@@ -161,7 +169,7 @@ const App: React.FC = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [userApiKey, imageEditPrompt, headline, subheadline, textStylePrompt, aspectRatio, logo]);
+    }, [userApiKey, imageEditPrompt, headline, subheadline, textStylePrompt, aspectRatio, logo, selectedModel]);
 
     const handleDownload = useCallback(() => {
         if (!finalImage) return;
@@ -211,16 +219,16 @@ const App: React.FC = () => {
             {/* API Key Input Section */}
             <div className="max-w-screen-2xl mx-auto p-4 md:px-8 pt-0">
                 <div className="bg-gray-800 p-4 rounded-lg shadow-xl mb-6">
-                    <label htmlFor="api-key" className="block text-sm font-medium text-gray-300 mb-2">Chave API (Necessária para Geração de Imagem)</label>
+                    <label htmlFor="api-key" className="block text-sm font-medium text-gray-300 mb-2">Chave API (OpenRouter, OpenAI, ou Gemini)</label>
                     <input 
                         type="password" 
                         id="api-key" 
                         className="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" 
-                        placeholder="Insira sua chave API aqui (ex: AIzaSy...)" 
+                        placeholder="Insira sua chave API aqui (ex: sk-or-v1-...)" 
                         value={userApiKey} 
                         onChange={(e) => setUserApiKey(e.target.value)} 
                     />
-                    <p className="mt-2 text-xs text-gray-500">Atenção: Esta aplicação usa modelos do Google Gemini (Imagen/Flash). A chave API inserida deve ser do Gemini para que a geração e composição de imagens funcionem.</p>
+                    <p className="mt-2 text-xs text-gray-500">Recomendamos usar uma chave OpenRouter para acessar DALL-E 3 e outros modelos de imagem. O sistema agora é compatível com o padrão OpenAI/OpenRouter.</p>
                 </div>
             </div>
 
@@ -232,6 +240,14 @@ const App: React.FC = () => {
                             <div>
                                 <label htmlFor="prompt" className="block text-sm font-medium text-gray-300 mb-2">1. Resumo do Vídeo / Prompt da Imagem</label>
                                 <textarea id="prompt" rows={4} className="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Ex: Um chef fazendo uma pizza gigante..." value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+                            </div>
+                            <div>
+                                <label htmlFor="model-select" className="block text-sm font-medium text-gray-300 mb-2">Modelo de Geração de Imagem</label>
+                                <select id="model-select" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} className="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                                    {IMAGE_GENERATION_MODELS.map(model => (
+                                        <option key={model.id} value={model.id}>{model.name}</option>
+                                    ))}
+                                </select>
                             </div>
                             <div>
                                 <label htmlFor="quick-style" className="block text-sm font-medium text-gray-300 mb-2">Estilo Rápido</label>
